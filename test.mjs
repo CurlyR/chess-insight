@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {score,loss,phase,prepare,aggregate,terminal,bestSan} from './dist/core.js';
+import {context,detailStats} from './dist/insights.js';
+assert.equal(score('win'),1);assert.equal(score('timevsinsufficient'),.5);assert.equal(score('timeout'),0);
+assert.equal(loss(120,-100,'w'),220);assert.equal(loss(-120,100,'b'),220);assert.equal(loss(0,100,'w'),0);
+assert.equal(phase('8/8/8/8/8/8/8/K6k w - - 0 20',30),'엔드게임');
+assert.equal(terminal('7k/6Q1/5K2/8/8/8/8/8 b - - 0 1'),10000);
+const g=prepare({white:{username:'CurlyMeister',result:'win',rating:500},black:{username:'test',result:'checkmated',rating:510},pgn:'1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0'},'curlymeister');
+assert.equal(g.moves.length,7);assert.equal(g.color,'w');assert.equal(g.result,'win');
+assert.equal(bestSan(g.moves[0].before,'e2e4'),'e4');
+g.rows=[{before:0,loss:200},{before:600,loss:800}];assert.equal(aggregate([g]).blunders,1);assert.equal(aggregate([g]).mean,2);
+console.log('PASS: result mapping, white/black evaluation, terminal mate, PGN parsing, phase and exclusions');
+const timed=prepare({time_control:'600+5',white:{username:'curlymeister',result:'win'},black:{username:'other',result:'resigned'},pgn:'1. e4 {[%clk 0:09:58]} e5 {[%clk 0:09:59]} 2. Nf3 {[%clk 0:10:00]} Nc6 {[%clk 0:09:55]} 1-0'},'curlymeister');
+assert.equal(timed.moves[0].spent,7);assert.equal(timed.moves[2].spent,3);
+const ctx=context(timed.moves[0],{best:'e2e4',gap:110},timed);assert.equal(ctx.queens,2);assert.equal(ctx.found,true);assert.equal(ctx.tacticOpportunity,false);
+const fake=Array.from({length:3},(_,i)=>({...timed,url:'game'+i,evaluations:[300,-300,300],rows:Array.from({length:10},(_,j)=>({gameUrl:'game'+i,before:0,loss:j<8?50:250,phase:j<8?'오프닝':'미들게임'}))}));
+const details=detailStats(fake);assert.equal(details.strengths.some(x=>x.name==='오프닝'),true);assert.equal(details.weaknesses.some(x=>x.name==='미들게임'),false);assert.equal(details.flows.filter(x=>x.advantage).length,3);assert.equal(details.flows.filter(x=>x.disadvantage).length,3);
+console.log('PASS: increment-aware clock math, tactical context, minimum samples, advantage and recovery');
