@@ -10,5 +10,5 @@ const topics={
  '기물·폰 잡기':['hangingPiece','공짜 기물 찾기'], '포크':['fork','포크'], '체크':['mate','체크메이트'],
  '메이트':['mate','체크메이트'], '승진':['promotion','승진']
 };
-export function trainingDestinations(name){const t=topics[name]||['middlegame','미들게임 전술'];const endgame=['엔드게임','룩 엔드게임','킹·폰 엔드게임','퀸이 모두 사라진 상황'].includes(name);return [{label:'리체스 · '+t[1],url:'https://lichess.org/training/'+t[0]},{label:endgame?'체스닷컴 · 엔드게임 연습':'체스닷컴 · 퍼즐 열기',url:endgame?'https://www.chess.com/endgames':'https://www.chess.com/puzzles'}];}
+export function trainingDestinations(name){const t=topics[name]||['middlegame','미들게임 전술'];const endgame=['엔드게임','룩 엔드게임','킹·폰 엔드게임','퀸이 모두 사라진 상황'].includes(name);const links=[{label:'리체스 · '+t[1],url:'https://lichess.org/training/'+t[0]}];if(endgame)links.push({label:'체스닷컴 · 엔드게임 연습',url:'https://www.chess.com/endgames'});return links;}
 export function trainingLinks(name){return '<div class="training-links">'+trainingDestinations(name).map(x=>`<a href="${x.url}" target="_blank" rel="noopener noreferrer">${x.label}</a>`).join('')+'</div>';}

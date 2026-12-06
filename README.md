@@ -4,6 +4,10 @@
 
 ## 실행
 
+배포 주소: https://curlyr.github.io/chess-insight/
+
+GitHub `main` 브랜치에 push하면 Actions에서 분석 계산 검증 후 `dist`를 GitHub Pages에 배포합니다. 퍼즐 훈련은 리체스의 주제별 링크로 연결하며, 체스닷컴 일반 퍼즐 링크는 제공하지 않습니다. 엔드게임 연습 링크는 유지합니다.
+
 Node.js에서 `node server.cjs`, 접속 주소 `http://127.0.0.1:4173`.
 정적 배포 디렉터리는 `dist`이며 빌드·API 키·서버 DB가 필요하지 않습니다.
 
