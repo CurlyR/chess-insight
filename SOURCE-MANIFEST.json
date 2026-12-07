@@ -1,0 +1,32 @@
+{
+  "version": "1.0.1",
+  "sourceCommit": "cb25f1b7c59c814512352dfd78fc18a271f48f75",
+  "files": {
+    ".github/workflows/pages.yml": "d15ac5551f309384a3698ab126b87f83dd1e8bfb5ae6b239c4e46ddb4c19c67b",
+    ".gitignore": "4d56952b0fb13bf8f9b6c13a6d4c34a075bac3af447636a1df4335d7576e2f97",
+    ".openai/hosting.json": "ba8a4204533ecec321eedfacb66d5056edd2c9f8f18200ff9aff72f3abfb367b",
+    "AGENTS.md": "0af4ae26db1c27a3d1ea1fe4c0010a6c70db8f443140285243e04557f0c258e3",
+    "DEVELOPMENT.md": "66da5766f763987d6622d5cae4122d4fab694c2b5faa115ac850c29839df1096",
+    "README.md": "927ebcde5244ba5e6c38dec40b37982ce3bff3bad6625a36c7ec3c1f83e435f6",
+    "dist/app.js": "147aa8b576ea64c8f9efe15008705afbd4f5a5acadb4afb4c68337763b91247e",
+    "dist/core.js": "e7e5c3cb0e45c9b164514252f595095876a54a9a567001eeaaa3e6f7a617e227",
+    "dist/details-ui.js": "ca91ca771734686a8bb6916fa1e8f4ae346f9b89c60a166e67dfae8124004165",
+    "dist/index.html": "33020d63f496db4ec6254a3b879b6cf4f2bc7b3822791385120a792a58beb4f3",
+    "dist/insights.js": "b0ea9059965f321af74c4155be483ebd98b40e6b7e0a8de945105f3847a6f5d1",
+    "dist/links.css": "5d01a46c43bd95b2e0208c894b3ff69167e7696c7c57e23b3970d8223449c02f",
+    "dist/position-ui.js": "bb76457727e6b256ec33974cf10e06c11de87d2b144ee235b962097d5169ba45",
+    "dist/style.css": "66a744b50b040752cbfc6077fa77e67869185d9c043ad51c313b3c4adf10a540",
+    "dist/theme.css": "f0b07aa571ecabeb0ce7e63b3908bdf0ec404cbf24bfb825eb28bf6ced567319",
+    "dist/training-links.js": "661ae73fdb5ca0d244d0dba40868f5d2fa0edbf6383a9f06ec40937a36f5ee0b",
+    "dist/vendor/Chessjs-LICENSE.txt": "0b3a3c2b4432a26bb18f9d06f5bba4de015bcc980306b7db28b06025495e2186",
+    "dist/vendor/Stockfish-LICENSE.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "dist/vendor/chess.js": "76c7c34f0e2e9ab076521a5d6fe786a9cce537bb1b6f29d32a9c9970b5b232d2",
+    "dist/vendor/stockfish-19-lite-single.js": "ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a",
+    "dist/vendor/stockfish-19-lite-single.wasm": "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de",
+    "package-lock.json": "48c952a8b43889aa33f8e2c3664697936ec57aa353119f2baf556ffe050ba9d3",
+    "package.json": "2228ebc5fc0b7599a50d45ea9d6f39c9fbc8a7cd4ce902f7ae385d59a5bd0250",
+    "server.cjs": "18ecd21a717df0716a472164b7f39f9b1a357534f73a0140dcca4ba619fbbb77",
+    "test-ui.mjs": "aa0e29ac64c6fab7cce50796e397313e6ff83eacb14bcff2c9125f1f89856fd0",
+    "test.mjs": "d56f648249b9d721de264fad377c1e7f5023770f78d1240c0e6db2b33ec4e2fa"
+  }
+}
