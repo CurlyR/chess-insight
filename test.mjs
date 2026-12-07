@@ -16,3 +16,19 @@ const ctx=context(timed.moves[0],{best:'e2e4',gap:110},timed);assert.equal(ctx.q
 const fake=Array.from({length:3},(_,i)=>({...timed,url:'game'+i,evaluations:[300,-300,300],rows:Array.from({length:10},(_,j)=>({gameUrl:'game'+i,before:0,loss:j<8?50:250,phase:j<8?'오프닝':'미들게임'}))}));
 const details=detailStats(fake);assert.equal(details.strengths.some(x=>x.name==='오프닝'),true);assert.equal(details.weaknesses.some(x=>x.name==='미들게임'),false);assert.equal(details.flows.filter(x=>x.advantage).length,3);assert.equal(details.flows.filter(x=>x.disadvantage).length,3);
 console.log('PASS: increment-aware clock math, tactical context, minimum samples, advantage and recovery');
+
+import {analysisUrl,positionCard,trainingPositions} from './dist/position-ui.js';
+assert.equal(analysisUrl('https://www.chess.com/game/live/123',0),'https://www.chess.com/analysis/game/live/123/analysis?move=0');
+assert.equal(analysisUrl('https://www.chess.com/game/daily/456?x=1',51),'https://www.chess.com/analysis/game/daily/456/analysis?move=51');
+for(const url of ['javascript:alert(1)','https://chess.com.evil.test/game/live/123','https://user@chess.com/game/live/123','https://chess.com/unknown'])assert.equal(analysisUrl(url,0),null);
+assert.equal(analysisUrl('https://chess.com/game/live/123',-1),null);
+const reviewGame={...timed,url:'https://www.chess.com/game/live/123',date:1796600000,color:'b',opponent:{username:'<other>'}};
+const reviewRows=[50,300,150,200].map((loss,i)=>({gameUrl:reviewGame.url,fen:timed.moves[1].before,ply:2*i+1,move:'Nc3',best:'Nf6',bestUci:'g8f6',depth:12,phase:'미들게임',loss}));
+const card=positionCard(reviewRows[0],reviewGame);
+assert.match(card,/1\.\.\. Nc3/);assert.match(card,/&lt;other&gt;/);assert.match(card,/move=1/);assert.equal((card.match(/class="sq /g)||[]).length,64);assert.match(card,/<details><summary>최선 수 확인/);
+const original=reviewRows.slice();
+const training=trainingPositions(reviewRows,[reviewGame]);
+assert.equal((training.match(/<article/g)||[]).length,3);assert.ok(training.indexOf('−3.00')<training.indexOf('−2.00'));assert.ok(!training.includes('−0.50'));assert.deepEqual(reviewRows,original);
+assert.equal(trainingPositions(reviewRows,[]),'');assert.equal(trainingPositions([], [reviewGame]),'');
+const strength=trainingPositions(reviewRows,[reviewGame],true);assert.ok(strength.indexOf('−0.50')<strength.indexOf('−1.50'));
+console.log('PASS: training positions, source-game matching, ordering, board, black/white move links and URL safety');

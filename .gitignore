@@ -1,5 +1,1 @@
-stockfish-*.tgz
-package/
-*.tar.gz
-test-data/
 node_modules/

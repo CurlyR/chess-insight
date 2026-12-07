@@ -1,0 +1,8 @@
+{
+  "name": "chess-insight",
+  "version": "1.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node test.mjs && node test-ui.mjs", "start": "node server.cjs"},
+  "devDependencies": {"jsdom": "26.1.0"}
+}
