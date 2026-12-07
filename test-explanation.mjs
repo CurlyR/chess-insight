@@ -16,3 +16,5 @@ assert.match(comparisonText(0,0,'w'),/근거는 부족/);assert.match(comparison
 assert.match(comparisonText(0,-10000,'w'),/상대의 메이트/);assert.ok(!comparisonText(0,-10000,'w').includes('100.00'));
 assert.equal(evaluationText(-250,'b'),'+2.50점');assert.equal(explainStep(new Chess().fen(),new Chess().fen()),null);
 console.log('PASS: grounded per-move facts, recapture net material, mate, promotion, en passant, castling and honest white/black comparison');
+
+assert.equal(lineOutcome(line,0,'w',1).delta,0);assert.equal(lineOutcome(line,0,'w',1).plies,2);

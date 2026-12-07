@@ -43,7 +43,9 @@ export function explainStep(beforeFen,afterFen){
  return {title:`${side} ${move.san} · ${move.from} → ${move.to}`,facts,cautions,move};
 }
 export function lineOutcome(frames,from,color,limit=6){
- if(!frames[from])return null;const end=Math.min(frames.length-1,from+limit),events=[];
+ if(!frames[from])return null;let end=Math.min(frames.length-1,from+limit);const events=[];
+ // Do not cut off a visible capture/recapture sequence at the display window.
+ while(end<frames.length-1){const last=explainStep(frames[end-1].fen,frames[end].fen),next=explainStep(frames[end].fen,frames[end+1].fen);if(!(last?.move.captured||last?.move.promotion)||!next?.move.captured)break;end++;}
  for(let i=from+1;i<=end;i++){const s=explainStep(frames[i-1].fen,frames[i].fen);if(!s)break;if(s.move.captured||s.move.promotion||new Chess(frames[i].fen).isCheckmate())events.push({index:i,text:s.title+(s.move.captured?` · ${names[s.move.captured]} 포획`:'')+(s.move.promotion?` · ${names[s.move.promotion]} 승진`:'')+(new Chess(frames[i].fen).isCheckmate()?' · 체크메이트':'')});}
  return {end,plies:end-from,delta:material(frames[end].fen,color)-material(frames[from].fen,color),events};
 }
