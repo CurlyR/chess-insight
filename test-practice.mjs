@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {prepare} from './dist/core.js';
-import {lineFrames,describeLine,trainingQueue,recordAttempt,trend,readLibrary,persist,mergeGames,validateBackup} from './dist/practice-core.js';
+import {squareCenter,markColor,toggleMark,lineFrames,describeLine,trainingQueue,recordAttempt,trend,readLibrary,persist,mergeGames,validateBackup} from './dist/practice-core.js';
 const makeGame=(id=123,date=1796600000)=>{const g=prepare({url:`https://www.chess.com/game/live/${id}`,end_time:date,time_control:'600',white:{username:'tester',rating:600,result:'win'},black:{username:'opponent',rating:600,result:'resigned'},pgn:'1. e4 e5 2. Nf3 Nc6 1-0'},'tester');g.done=true;g.evaluations=[0,0,0,0];g.rows=[{gameUrl:g.url,fen:g.moves[0].before,ply:0,move:'e4',best:'d4',bestUci:'d2d4',depth:8,before:0,after:-200,loss:200,phase:'오프닝',spent:2}];return g;};
 const g=makeGame(),key=g.url+'|0',now=1000;
 assert.equal(lineFrames(g.rows[0].fen,['e2e4','e7e5','bad']).length,3);
@@ -37,3 +37,16 @@ click('[data-mode="analysis"]');assert.equal(document.querySelector('#metrics').
 const black=makeGame(999);black.color='b';black.rows=[{...g.rows[0],gameUrl:black.url,fen:black.moves[1].before,ply:1,move:'e5',bestUci:'c7c5'}];renderWorkbench([black],'tester');click('[data-mode="review"]');click('[data-open]');assert.equal(document.querySelector('.file-labels').textContent,'hgfedcba');assert.equal(document.querySelector('.rank-labels').textContent,'12345678');
 renderWorkbench([],'tester');assert.equal(document.querySelectorAll('.play-board').length,0);
 console.log('PASS: persistence, safe backup import, due-date scheduling, sample thresholds, interactive board, engine PV, alternative answers, mistakes and notes');
+
+assert.deepEqual(squareCenter('a8','w'),{x:.5,y:.5});assert.deepEqual(squareCenter('a8','b'),{x:7.5,y:7.5});assert.equal(markColor('',true),'#e85b50');assert.equal(markColor('ctrl',true),'#edb53c');assert.equal(toggleMark(toggleMark([],'e2','e4'),'e2','e4').length,0);
+renderWorkbench([g],'tester');click('[data-mode="review"]');click('[data-open]');
+const sq=s=>document.querySelector(`[data-square="${s}"]`);
+let pointerTarget=sq('e2');document.elementFromPoint=()=>pointerTarget;
+function pointer(type,target,button=0,x=10,y=10,modifiers={}){target.dispatchEvent(new dom.window.MouseEvent(type,{bubbles:true,button,clientX:x,clientY:y,...modifiers}));}
+pointer('pointerdown',sq('e2'));assert.equal(document.querySelectorAll('.legal').length,2);pointerTarget=sq('e4');pointer('pointermove',document.querySelector('#workbench'),0,80,80);pointer('pointerup',document.querySelector('#workbench'),0,80,80);assert.match(document.querySelector('.practice-feedback').textContent,/직접 둔 가상 수순 · e4/);assert.equal(document.querySelectorAll('.last-move').length,2);
+pointerTarget=sq('e7');pointer('pointerdown',sq('e7'),2);pointerTarget=sq('e5');pointer('pointermove',document.querySelector('#workbench'),2,80,80);assert.equal(document.querySelectorAll('.board-annotations > path').length,1);pointer('pointerup',document.querySelector('#workbench'),2,80,80);assert.equal(document.querySelectorAll('.board-annotations > path').length,1);
+pointerTarget=sq('d5');pointer('pointerdown',sq('d5'),2,10,10,{altKey:true});pointer('pointerup',document.querySelector('#workbench'),2);assert.equal(document.querySelector('.board-annotations rect').getAttribute('fill'),'#4a90e2');
+pointerTarget=sq('a3');pointer('pointerdown',sq('a3'));assert.equal(document.querySelectorAll('.board-annotations > path,.board-annotations > rect').length,0);pointer('pointerup',document.querySelector('#workbench'));
+click('[data-action="flip-board"]');assert.equal(document.querySelector('.file-labels').textContent,'hgfedcba');
+const promoting=makeGame(888);promoting.rows=[{...g.rows[0],gameUrl:promoting.url,fen:'7k/P7/8/8/8/8/8/7K w - - 0 1',bestUci:'a7a8q'}];renderWorkbench([promoting],'tester');click('[data-open]');await new Promise(r=>setTimeout(r,310));click('[data-square="a7"]');click('[data-square="a8"]');assert.ok(document.querySelector('[role="dialog"]'));click('[data-promote="n"]');assert.match(document.querySelector('[data-square="a8"]').getAttribute('aria-label'),/나이트/);
+console.log('PASS: pointer-down legal hints, drag move, live right-drag arrows, modifier colors, left-click clear, last-move highlights, board flip and promotion picker');
