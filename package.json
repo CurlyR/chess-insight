@@ -1,10 +1,10 @@
 {
   "name": "chess-insight",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test.mjs && node test-ui.mjs && node test-practice.mjs",
+    "test": "node test.mjs && node test-ui.mjs && node test-practice.mjs && node test-explanation.mjs",
     "start": "node server.cjs"
   },
   "devDependencies": {

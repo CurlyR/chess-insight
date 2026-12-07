@@ -72,3 +72,11 @@ assert.equal(pieceImage('../bad','w'),'');
 assert.equal(document.querySelectorAll('.mini-board>span').length,16);
 assert.ok(!/[♔-♟]/.test(document.body.textContent));
 console.log('PASS: preceding opponent move, entire game log, start/end, variation return, hidden training answers and 12 SVG assets');
+
+renderWorkbench([g],'tester');click('[data-mode="review"]');click('[data-open]');click('[data-action="best"]');await settle();
+assert.ok(document.querySelector('[aria-label="내 수와 추천 수 비교"]'));assert.match(document.querySelector('[aria-label="현재 수 해설"]').textContent,/d2 → d4/);
+click('[data-action="next"]');click('[data-action="next"]');assert.match(document.querySelector('[aria-label="현재 수 해설"]').textContent,/d7 → d5/);
+click('[data-action="refute"]');await settle();assert.match(document.querySelector('[aria-label="현재 수 해설"]').textContent,/e2 → e4/);
+click('[data-game-ply="2"]');assert.match(document.querySelector('[aria-label="현재 수 해설"]').textContent,/e7 → e5/);
+click('[data-action="train"]');assert.equal(document.querySelector('[aria-label="현재 수 해설"]'),null);assert.equal(document.querySelector('[aria-label="내 수와 추천 수 비교"]'),null);
+console.log('PASS: comparison panel, per-step explanation navigation, actual-game explanation and hidden practice answers');

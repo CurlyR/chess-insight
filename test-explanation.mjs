@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {Chess} from './dist/vendor/chess.js';
+import {explainStep,lineOutcome,comparisonText,evaluationText} from './dist/move-explanation.js';
+import {lineFrames} from './dist/practice-core.js';
+const c=new Chess();c.move('e4');c.move('d5');const capture=c.move('exd5'),step=explainStep(capture.before,capture.after);
+assert.ok(step.facts.some(t=>t.includes('폰(1점)')));assert.ok(step.cautions.some(t=>t.includes('Qxd5')));
+const line=lineFrames(capture.before,['e4d5','d8d5']);assert.equal(lineOutcome(line,0,'w').delta,0);assert.equal(lineOutcome(line,0,'b').delta,0);assert.equal(lineOutcome(line,0,'w').events.length,2);
+const fork=new Chess('4k3/8/8/8/8/3q1r2/8/4K1N1 w - - 0 1');const fm=fork.move('Nf3');assert.ok(explainStep(fm.before,fm.after).facts.some(t=>t.includes('d4')||t.includes('e5')));
+const hanging=new Chess('4k3/8/8/8/8/8/3r4/3QK3 w - - 0 1');const hm=hanging.move('Qxd2');const hi=explainStep(hm.before,hm.after);assert.ok(hi.facts.some(t=>t.includes('룩(5점)')));
+const mate=new Chess();for(const m of ['f3','e5','g4'])mate.move(m);const mm=mate.move('Qh4#');assert.ok(explainStep(mm.before,mm.after).facts.some(t=>t.includes('체크메이트')));
+const promotion=new Chess('7k/P7/8/8/8/8/8/7K w - - 0 1');const pm=promotion.move('a8=Q+');assert.ok(explainStep(pm.before,pm.after).facts.some(t=>t.includes('8점')));
+const ep=new Chess();for(const m of ['e4','a6','e5','d5'])ep.move(m);const em=ep.move('exd6');assert.ok(explainStep(em.before,em.after).facts.some(t=>t.includes('앙파상')));
+const castle=new Chess('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1');const cm=castle.move('O-O');assert.ok(explainStep(cm.before,cm.after).facts.some(t=>t.includes('캐슬링')));
+assert.match(comparisonText(200,-100,'w'),/3.00점 높/);assert.match(comparisonText(-200,100,'b'),/3.00점 높/);
+assert.match(comparisonText(0,0,'w'),/근거는 부족/);assert.match(comparisonText(-300,0,'w'),/내 수의 평가가 더 높/);
+assert.match(comparisonText(0,-10000,'w'),/상대의 메이트/);assert.ok(!comparisonText(0,-10000,'w').includes('100.00'));
+assert.equal(evaluationText(-250,'b'),'+2.50점');assert.equal(explainStep(new Chess().fen(),new Chess().fen()),null);
+console.log('PASS: grounded per-move facts, recapture net material, mate, promotion, en passant, castling and honest white/black comparison');
