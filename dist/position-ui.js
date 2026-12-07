@@ -1,3 +1,4 @@
+import {pieceImage} from './pieces.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function analysisUrl(url,ply){
  try{const u=new URL(url);if(u.protocol!=='https:'||!['chess.com','www.chess.com'].includes(u.hostname)||u.username||u.password)return null;
@@ -5,7 +6,7 @@ export function analysisUrl(url,ply){
  return `https://www.chess.com/analysis/game/${m[1]}/${m[2]}/analysis?move=${ply}`;
  }catch{return null;}
 }
-function board(fen,uci,color){let cells=[];for(const rank of fen.split(' ')[0].split('/'))for(const p of rank){if(/\d/.test(p))cells.push(...Array(+p).fill(''));else cells.push(p);}let order=Array.from({length:64},(_,i)=>color==='b'?63-i:i);const glyph={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};return `<div class="board" role="img" aria-label="실수 직전 포지션. 강조된 칸은 최선 수의 출발지와 도착지">${order.map(i=>{const p=cells[i],square='abcdefgh'[i%8]+(8-Math.floor(i/8));return `<span class="sq ${(Math.floor(i/8)+i%8)%2?'dark':''} ${p&&p===p.toUpperCase()?'white':'black'} ${uci&&(square===uci.slice(0,2)||square===uci.slice(2,4))?'mark':''}">${glyph[p?.toLowerCase()]||''}</span>`;}).join('')}</div>`;}
+function board(fen,uci,color){let cells=[];for(const rank of fen.split(' ')[0].split('/'))for(const p of rank){if(/\d/.test(p))cells.push(...Array(+p).fill(''));else cells.push(p);}let order=Array.from({length:64},(_,i)=>color==='b'?63-i:i);return `<div class="board" role="img" aria-label="실수 직전 포지션. 강조된 칸은 최선 수의 출발지와 도착지">${order.map(i=>{const p=cells[i],square='abcdefgh'[i%8]+(8-Math.floor(i/8));return `<span class="sq ${(Math.floor(i/8)+i%8)%2?'dark':''} ${p&&p===p.toUpperCase()?'white':'black'} ${uci&&(square===uci.slice(0,2)||square===uci.slice(2,4))?'mark':''}">${p?pieceImage(p.toLowerCase(),p===p.toUpperCase()?'w':'b'):''}</span>`;}).join('')}</div>`;}
 export function positionCard(r,g){
  const url=analysisUrl(g.url,r.ply);
  const date=Number.isFinite(g.date)?new Date(g.date*1000).toLocaleDateString('ko-KR'):'';

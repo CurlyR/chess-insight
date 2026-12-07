@@ -50,3 +50,25 @@ pointerTarget=sq('a3');pointer('pointerdown',sq('a3'));assert.equal(document.que
 click('[data-action="flip-board"]');assert.equal(document.querySelector('.file-labels').textContent,'hgfedcba');
 const promoting=makeGame(888);promoting.rows=[{...g.rows[0],gameUrl:promoting.url,fen:'7k/P7/8/8/8/8/8/7K w - - 0 1',bestUci:'a7a8q'}];renderWorkbench([promoting],'tester');click('[data-open]');await new Promise(r=>setTimeout(r,310));click('[data-square="a7"]');click('[data-square="a8"]');assert.ok(document.querySelector('[role="dialog"]'));click('[data-promote="n"]');assert.match(document.querySelector('[data-square="a8"]').getAttribute('aria-label'),/나이트/);
 console.log('PASS: pointer-down legal hints, drag move, live right-drag arrows, modifier colors, left-click clear, last-move highlights, board flip and promotion picker');
+
+// Regression: full-game context, the opponent's preceding move, log navigation and SVG pieces.
+const contextual=makeGame(777);contextual.rows=[{...g.rows[0],gameUrl:contextual.url,ply:2,fen:contextual.moves[2].before,move:'Nf3'}];
+renderWorkbench([contextual],'tester');click('[data-mode="review"]');click('[data-open]');
+assert.match(document.querySelector('.board-controls').textContent,/1\.\.\. e5/);
+assert.equal(document.querySelector('[data-action="prev"]').disabled,false);
+assert.equal(document.querySelectorAll('[data-game-ply]').length,4);
+assert.equal(document.querySelector('[aria-current="step"]').dataset.gamePly,'2');
+assert.equal(document.querySelector('[data-square="e5"] img').getAttribute('src'),'pieces/bp.svg');
+click('[data-action="prev"]');assert.ok(document.querySelector('[data-square="e7"] img'));
+click('[data-game-ply="4"]');assert.ok(document.querySelector('[data-square="c6"] img'));
+click('[data-action="start"]');assert.ok(document.querySelector('[data-square="e2"] img'));
+click('[data-action="end"]');assert.equal(document.querySelector('[data-action="next"]').disabled,true);
+click('[data-action="best"]');await settle();assert.equal(document.querySelector('[aria-current="step"]'),null);
+click('[data-game-ply="2"]');assert.equal(document.querySelector('[aria-current="step"]').dataset.gamePly,'2');
+click('[data-action="train"]');assert.equal(document.querySelector('.game-log'),null);
+const {pieceImage}=await import('./dist/pieces.js');
+for(const color of ['w','b'])for(const type of ['p','n','b','r','q','k']){const svg=readFileSync(`dist/pieces/${color}${type}.svg`,'utf8');assert.match(svg,/<svg /);assert.ok(!svg.includes('<text'));assert.match(pieceImage(type,color),/draggable="false"/);}
+assert.equal(pieceImage('../bad','w'),'');
+assert.equal(document.querySelectorAll('.mini-board>span').length,16);
+assert.ok(!/[♔-♟]/.test(document.body.textContent));
+console.log('PASS: preceding opponent move, entire game log, start/end, variation return, hidden training answers and 12 SVG assets');
