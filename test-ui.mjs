@@ -13,3 +13,8 @@ assert.ok(document.querySelector('#training').textContent.includes('통과폰'))
 assert.ok([...document.querySelectorAll('#training .mistake a')].every(a=>a.href.includes('/analysis?move=')));
 renderDetails([]);assert.equal(document.querySelectorAll('#training .board').length,0);
 console.log('PASS: rendered training/advice boards, topic matching, links and empty training state');
+
+// Board-image regression: equal tracks independent of intrinsic piece size.
+for(const n of [4,8]){const xml=new JSDOM(readFileSync(`dist/pieces/board-${n}.svg`,'utf8'),{contentType:'image/svg+xml'}).window.document;assert.equal(xml.documentElement.getAttribute('viewBox'),`0 0 ${n} ${n}`);assert.equal(xml.querySelectorAll('rect').length,n*n/2);}
+for(const file of ['style.css','workbench.css']){const css=readFileSync(`dist/${file}`,'utf8');assert.ok(css.includes("url('pieces/board-8.svg')"));assert.ok(css.includes('grid-template-rows:repeat(8,minmax(0,1fr))'));}
+console.log('PASS: board SVG dimensions and fixed equal ranks');
